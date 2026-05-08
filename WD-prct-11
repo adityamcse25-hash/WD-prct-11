@@ -1,0 +1,113 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Vibe Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; padding-top: 50px; }
+        .vibe { cursor: grab; transition: transform 0.2s; }
+        .vibe:active { cursor: grabbing; transform: scale(1.1); }
+        #dropZone {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #fff;
+            transition: background-color 0.3s;
+        }
+        #dropZone.dragover { background-color: #e9ecef; border-color: #0d6efd; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h1 class="card-title mb-4"> How's the vibe?</h1>
+                    
+                    <div class="mb-4">
+                        <button class="btn btn-primary btn-sm me-2" onclick="getLocation()">Tag My Location</button>
+                        <button class="btn btn-outline-danger btn-sm" onclick="resetTracker()">Reset All</button>
+                        <p id="city" class="text-muted small mt-2">Location not set</p>
+                    </div>
+
+                    <hr>
+
+                    <div id="options" class="d-flex justify-content-center gap-2 mb-4">
+                        <div class="vibe badge rounded-pill bg-warning text-dark p-3" draggable="true" id="v1">🚀 High Energy</div>
+                        <div class="vibe badge rounded-pill bg-info text-dark p-3" draggable="true" id="v2">😴 Sleepy</div>
+                        <div class="vibe badge rounded-pill bg-success p-3" draggable="true" id="id3">🧘 Calm</div>
+                    </div>
+
+                    <h5 class="text-secondary">Current Mood:</h5>
+                    <div id="dropZone" class="box shadow-sm">
+                        <span class="text-muted">Drop vibe here</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const zone = document.getElementById('dropZone');
+    const optionsMenu = document.getElementById('options');
+
+    document.addEventListener('dragstart', e => {
+        if(e.target.classList.contains('vibe')) {
+            e.dataTransfer.setData('text', e.target.id);
+        }
+    });
+
+    zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        zone.classList.add('dragover');
+    });
+
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+
+    zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        const id = e.dataTransfer.getData('text');
+        moveVibeToZone(id);
+    });
+
+    function moveVibeToZone(id) {
+        const element = document.getElementById(id);
+        if (element) {
+            zone.innerHTML = '';
+            zone.appendChild(element);
+            localStorage.setItem('savedVibeId', id);
+        }
+    }
+
+    function getLocation() {
+        navigator.geolocation.getCurrentPosition(pos => {
+            const loc = ` Lat: ${pos.coords.latitude.toFixed(2)}, Lon: ${pos.coords.longitude.toFixed(2)}`;
+            document.getElementById('city').innerText = loc;
+            localStorage.setItem('savedLocation', loc);
+        });
+    }
+
+    function resetTracker() {
+        localStorage.clear();
+        // Reload page is the easiest way to reset the UI state perfectly
+        location.reload(); 
+    }
+
+    window.onload = () => {
+        const lastId = localStorage.getItem('savedVibeId');
+        if (lastId) moveVibeToZone(lastId);
+        const lastLoc = localStorage.getItem('savedLocation');
+        if (lastLoc) document.getElementById('city').innerText = lastLoc;
+    };
+</script>
+
+</body>
+</html>
